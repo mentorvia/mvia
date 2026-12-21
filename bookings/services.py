@@ -367,14 +367,15 @@ def run_scheduled_tasks():
     auto_declined = auto_decline_expired_approvals()
     completed = auto_complete_past_sessions()
     reminders = send_due_reminders()
+    slots_created = top_up_availability_slots()
     return {
         "expired_unpaid": expired,
         "auto_declined": auto_declined,
         "auto_completed": completed,
         "reminders_24h": reminders["sent_24h"],
         "reminders_1h": reminders["sent_1h"],
+        "slots_created": slots_created,
     }
-
 
 # ──────────────────────────────────────────────────────────────────────────
 # Rescheduling
@@ -534,7 +535,34 @@ def generate_slots_from_pattern(mentor, days=None, auto_confirm=False):
                 created += 1
     return created
 
+def top_up_availability_slots():
+    """
+    Scheduler job: for every mentor who has a weekly availability pattern, keep
+    their bookable slots topped up across the rolling BOOKING_WINDOW_DAYS window.
+    Auto-generated slots are born CONFIRMED (live immediately), so a mentor sets
+    their weekly pattern once and it keeps producing bookable slots forever —
+    until they delete the pattern. Idempotent (get_or_create skips existing
+    slots), so it's safe to run every 15 minutes. Returns the number created.
+    """
+    from .models import WeeklyAvailability
 
+    mentor_ids = (
+        WeeklyAvailability.objects.values_list("mentor_id", flat=True).distinct()
+    )
+    total_created = 0
+    for mentor_id in mentor_ids:
+        try:
+            from accounts.models import User
+            mentor = User.objects.get(pk=mentor_id)
+            # Skip paused or archived mentors — don't manufacture availability
+            # for someone who has stepped back.
+            if getattr(mentor, "is_archived", False):
+                continue
+            total_created += generate_slots_from_pattern(mentor, auto_confirm=True)
+        except Exception:  # noqa: BLE001 — one bad mentor must not stop the sweep
+            continue
+    return total_created
+    
 def confirmable_slots(mentor, days=None):
     """
     The slots shown in the mentor's rolling confirmation view: all future slots
