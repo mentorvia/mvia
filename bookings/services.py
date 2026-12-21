@@ -488,12 +488,17 @@ def open_slots_for_mentor(mentor, exclude_booking=None):
 # Weekly availability → generated slots (Calendly-style)
 # ──────────────────────────────────────────────────────────────────────────
 
-def generate_slots_from_pattern(mentor, days=None):
+def generate_slots_from_pattern(mentor, days=None, auto_confirm=False):
     """
     For each WeeklyAvailability entry, ensure a concrete AvailabilitySlot exists
-    for every matching date in the rolling window. Newly generated slots start
-    UNCONFIRMED (the mentor confirms them in the 2-week view). Existing slots
-    (confirmed or booked) are left untouched. Idempotent.
+    for every matching date in the rolling window. Existing slots (confirmed or
+    booked) are left untouched. Idempotent.
+
+    auto_confirm=False (manual 'Generate' button): new slots start UNCONFIRMED,
+    and the mentor ticks the ones they'll do in the 2-week view.
+    auto_confirm=True (the rolling scheduler): new slots are born CONFIRMED and
+    are immediately bookable — this is the "set the pattern once, it runs
+    forever" behaviour.
     """
     from datetime import timedelta, datetime
     from django.conf import settings
@@ -524,7 +529,7 @@ def generate_slots_from_pattern(mentor, days=None):
             # Create only if a slot at this exact start doesn't already exist.
             slot, was_created = AvailabilitySlot.objects.get_or_create(
                 mentor=mentor, start=start_dt,
-                defaults={"end": end_dt, "is_confirmed": False})
+                defaults={"end": end_dt, "is_confirmed": auto_confirm})
             if was_created:
                 created += 1
     return created
