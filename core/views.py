@@ -18,7 +18,7 @@ def home(request):
     featured = list(
         MentorProfile.objects.filter(
             status=MentorProfile.STATUS_APPROVED, is_available=True, user__archived_at__isnull=True,
-        ).select_related("user").order_by("-id")[:4]
+        ).select_related("user").order_by("-id")[:8]
     )
     return render(request, "home.html", {"featured_mentors": featured})
 
