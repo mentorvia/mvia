@@ -4,12 +4,12 @@
 {% block content %}
 <div class="avail-wrap">
   <h1>{% trans "My availability" %}</h1>
-  <p class="sub">{% trans "Set your usual weekly times, then confirm which slots you can actually do over the next 2 weeks." %}</p>
+  <p class="sub">{% trans "Set your usual weekly times once — your availability then stays live automatically, rolling forward 30 days. You never need to set it again." %}</p>
 
   <!-- STEP 1: Weekly pattern -->
   <div class="av-card">
     <h2>{% trans "1. Your weekly availability" %}</h2>
-    <p class="av-hint">{% trans "Add the days and times you're usually free. Sessions are 60 minutes." %}</p>
+    <p class="av-hint">{% trans "Add the days and times you're usually free. Sessions are 60 minutes. Once added, these times automatically become bookable slots and stay topped up — no need to regenerate. To stop, just remove a time with the × below." %}</p>
 
     <form method="post" class="av-pattern-form">
       {% csrf_token %}
@@ -35,20 +35,21 @@
       </div>
       {% endfor %}
     </div>
-    <form method="post" style="margin-top:1rem;">
+    <p class="av-hint" style="margin-top:1rem; margin-bottom:0.5rem;">{% trans "Your slots fill in automatically. Use this button only if you want them to appear right away." %}</p>
+    <form method="post">
       {% csrf_token %}
       <input type="hidden" name="action" value="generate">
-      <button type="submit" class="btn">{% trans "Generate slots for next 2 weeks →" %}</button>
+      <button type="submit" class="btn">{% trans "Fill in slots now →" %}</button>
     </form>
     {% else %}
     <p class="av-empty">{% trans "No weekly times yet. Add one above to get started." %}</p>
     {% endif %}
   </div>
 
-  <!-- STEP 2: Confirm the next 2 weeks -->
+  <!-- STEP 2: Take specific dates off (optional) -->
   <div class="av-card">
-    <h2>{% trans "2. Confirm your next 2 weeks" %}</h2>
-    <p class="av-hint">{% trans "Tick the slots you can do. Untick any you can't (travel, holidays). Only ticked slots are shown to mentees." %}</p>
+    <h2>{% trans "2. Take specific dates off (optional)" %}</h2>
+    <p class="av-hint">{% trans "Your slots are already live. Untick any specific dates you can't do (travel, holidays) and save — those will be hidden from mentees. Leave everything ticked to stay fully available." %}</p>
 
     {% if slots_by_day %}
     <form method="post">
@@ -72,7 +73,7 @@
       <button type="submit" class="btn" style="margin-top:1.25rem;">{% trans "Save my availability" %}</button>
     </form>
     {% else %}
-    <p class="av-empty">{% trans "No upcoming slots. Add weekly times above and click 'Generate slots'." %}</p>
+    <p class="av-empty">{% trans "No upcoming slots yet. Add your weekly times above — slots will appear within a few minutes, or click 'Fill in slots now'." %}</p>
     {% endif %}
   </div>
 </div>
