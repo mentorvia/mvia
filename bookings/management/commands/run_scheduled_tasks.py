@@ -25,7 +25,9 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(
             f"[{started:%Y-%m-%d %H:%M:%S}] scheduled tasks done: "
             f"expired_unpaid={result['expired_unpaid']}, "
+            f"auto_declined={result['auto_declined']}, "
             f"auto_completed={result['auto_completed']}, "
             f"reminders_24h={result['reminders_24h']}, "
-            f"reminders_1h={result['reminders_1h']}"
+            f"reminders_1h={result['reminders_1h']}, "
+            f"slots_created={result['slots_created']}"
         ))
